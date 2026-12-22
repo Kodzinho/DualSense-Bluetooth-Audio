@@ -31,7 +31,7 @@ if errorlevel 1 exit /b 1
 dotnet restore "src\DualSenseBtAudio\DualSenseBtAudio.csproj" -r "%RUNTIME%"
 if errorlevel 1 exit /b 1
 
-dotnet publish "src\DualSenseAudioStudio\DualSenseAudioStudio.csproj" ^
+dotnet publish "src\DualSenseBtAudio\DualSenseBtAudio.csproj" ^
   -c Release ^
   -r "%RUNTIME%" ^
   --self-contained true ^
@@ -39,7 +39,8 @@ dotnet publish "src\DualSenseAudioStudio\DualSenseAudioStudio.csproj" ^
   -o "%OUTPUT_DIR%"
 if errorlevel 1 exit /b 1
 
-dotnet publish "src\DualSenseBtAudio\DualSenseBtAudio.csproj" ^
+rem Publish WPF last so WindowsBase.dll is the desktop implementation, not the core runtime facade.
+dotnet publish "src\DualSenseAudioStudio\DualSenseAudioStudio.csproj" ^
   -c Release ^
   -r "%RUNTIME%" ^
   --self-contained true ^

@@ -46,6 +46,8 @@ internal sealed class ControlFileService
                     Math.Clamp(settings.LedBrightness, 0, 2),
                     Math.Clamp(settings.PlayerLeds, 0, 31),
                     settings.LightbarEnabled,
+                    settings.AudioHaptics,
+                    Math.Clamp(settings.AudioHapticsStrength, 0, 127),
                     stopRequested);
 
                 string temporaryPath = FilePath + ".tmp";

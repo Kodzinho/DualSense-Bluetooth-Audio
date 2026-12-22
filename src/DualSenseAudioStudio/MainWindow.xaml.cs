@@ -80,7 +80,13 @@ public partial class MainWindow : Window
         DashboardVolumeSlider.Value = settings.Volume;
         VolumeSlider.Value = settings.Volume;
 
+        int hapticsStrength = Math.Clamp(settings.AudioHapticsStrength, 0, 127);
+        DashboardHapticsStrengthSlider.Value = hapticsStrength;
+        HapticsStrengthSlider.Value = hapticsStrength;
+
         SelectComboItemByTag(ProtocolCombo, settings.Protocol);
+        AudioHapticsCheckBox.IsEnabled = settings.Protocol == "Full39";
+        AudioHapticsCheckBox.IsChecked = settings.Protocol == "Full39" && settings.AudioHaptics;
         BufferLengthSlider.Value = settings.BufferLength;
         PeriodTextBox.Text = settings.PeriodMs.ToString("0.######", CultureInfo.CurrentCulture);
 
@@ -108,6 +114,8 @@ public partial class MainWindow : Window
 
         _synchronizing = false;
         UpdateVolumeLabels(settings.Volume);
+        UpdateHapticsStrengthLabels(hapticsStrength);
+        UpdateHapticsControlsState();
         BufferLengthValueText.Text = settings.BufferLength.ToString(CultureInfo.CurrentCulture);
     }
 
@@ -206,6 +214,8 @@ public partial class MainWindow : Window
                     : null,
                 UseHeadset = settings.UseHeadset,
                 Volume = settings.Volume,
+                AudioHaptics = settings.AudioHaptics,
+                AudioHapticsStrength = settings.AudioHapticsStrength,
                 Full39 = settings.Protocol == "Full39",
                 BufferLength = settings.BufferLength,
                 PeriodMs = settings.PeriodMs,
@@ -278,6 +288,8 @@ public partial class MainWindow : Window
             DeviceIndex = selected?.Index ?? -1,
             UseHeadset = HeadsetRadio.IsChecked == true,
             Volume = (int)Math.Round(VolumeSlider.Value),
+            AudioHaptics = AudioHapticsCheckBox.IsChecked == true && SelectedTag(ProtocolCombo, "Full39") == "Full39",
+            AudioHapticsStrength = (int)Math.Round(HapticsStrengthSlider.Value),
             Protocol = SelectedTag(ProtocolCombo, "Full39"),
             BufferLength = (int)Math.Round(BufferLengthSlider.Value),
             PeriodMs = period,
@@ -584,6 +596,24 @@ public partial class MainWindow : Window
         DashboardVolumeText.Text = $"{volume} / 127";
     }
 
+    private void UpdateHapticsStrengthLabels(int strength)
+    {
+        string text = $"{strength} / 127";
+        HapticsStrengthValueText.Text = text;
+        DashboardHapticsStrengthText.Text = text;
+    }
+
+    private void UpdateHapticsControlsState()
+    {
+        bool enabled =
+            SelectedTag(ProtocolCombo, "Full39") == "Full39" &&
+            AudioHapticsCheckBox.IsChecked == true;
+        HapticsStrengthPanel.IsEnabled = enabled;
+        HapticsStrengthPanel.Opacity = enabled ? 1.0 : 0.48;
+        DashboardHapticsStrengthPanel.IsEnabled = enabled;
+        DashboardHapticsStrengthPanel.Opacity = enabled ? 1.0 : 0.48;
+    }
+
     private void ShowPage(string name)
     {
         DashboardPage.Visibility = name == "Dashboard" ? Visibility.Visible : Visibility.Collapsed;
@@ -749,6 +779,31 @@ public partial class MainWindow : Window
         ScheduleControlUpdate();
     }
 
+    private void HapticsStrengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        SyncHapticsStrength(HapticsStrengthSlider, DashboardHapticsStrengthSlider);
+    }
+
+    private void DashboardHapticsStrengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        SyncHapticsStrength(DashboardHapticsStrengthSlider, HapticsStrengthSlider);
+    }
+
+    private void SyncHapticsStrength(Slider source, Slider target)
+    {
+        if (!_initialized || _synchronizing)
+        {
+            return;
+        }
+
+        int strength = (int)Math.Round(source.Value);
+        _synchronizing = true;
+        target.Value = strength;
+        _synchronizing = false;
+        UpdateHapticsStrengthLabels(strength);
+        ScheduleControlUpdate();
+    }
+
     private void ColorSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (!_initialized || _synchronizing)
@@ -903,12 +958,27 @@ public partial class MainWindow : Window
         if (SelectedTag(ProtocolCombo, "Full39") == "Legacy35")
         {
             PeriodTextBox.Text = "10.666";
+            AudioHapticsCheckBox.IsChecked = false;
+            AudioHapticsCheckBox.IsEnabled = false;
         }
         else
         {
             PeriodTextBox.Text = "21.333333";
+            AudioHapticsCheckBox.IsEnabled = true;
         }
 
+        UpdateHapticsControlsState();
+        ScheduleControlUpdate();
+    }
+
+    private void AudioHapticsCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized || _synchronizing)
+        {
+            return;
+        }
+
+        UpdateHapticsControlsState();
         ScheduleControlUpdate();
     }
 
@@ -921,10 +991,12 @@ public partial class MainWindow : Window
     {
         _synchronizing = true;
         SelectComboItemByTag(ProtocolCombo, "Full39");
+        AudioHapticsCheckBox.IsEnabled = true;
         BufferLengthSlider.Value = 64;
         PeriodTextBox.Text = "21.333333";
         _synchronizing = false;
         BufferLengthValueText.Text = "64";
+        UpdateHapticsControlsState();
         ScheduleControlUpdate();
     }
 
