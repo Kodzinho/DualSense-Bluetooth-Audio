@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- Optional audio-synchronized haptics in Full39 mode, with a live toggle in the Audio Studio interface.
+- Optional audio-synchronized haptics in Full39 mode, with a live toggle and adjustable vibration strength (0–127) in the Audio Studio interface.
 - Stereo downmix for 48 kHz 7.1 Windows audio outputs.
 
 ### Fixed

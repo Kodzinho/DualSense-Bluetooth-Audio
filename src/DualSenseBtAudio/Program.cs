@@ -236,7 +236,9 @@ internal sealed class DualSenseAudioEngine : IDisposable
         Console.WriteLine($"Protocol: {_options.Protocol}");
         Console.WriteLine($"Target: {_options.Target}");
         Console.WriteLine($"Logical volume: {_options.Volume}/127");
-        Console.WriteLine($"Music haptics: {(_options.AudioHaptics ? "on" : "off")}");
+        Console.WriteLine(
+            $"Music haptics: {(_options.AudioHaptics ? "on" : "off")} " +
+            $"(strength {_options.AudioHapticsStrength}/127)");
         Console.WriteLine($"Period: {_options.PeriodMs:0.###} ms");
         Console.WriteLine(
             $"Lightbar: #{_controllerState.Red:X2}" +
@@ -843,7 +845,9 @@ internal sealed class DualSenseAudioEngine : IDisposable
 
         if (_options.Protocol == ProtocolVariant.Full39)
         {
-            Console.WriteLine($"Music haptics: {(next.AudioHaptics ? "on" : "off")}");
+            Console.WriteLine(
+                $"Music haptics: {(next.AudioHaptics ? "on" : "off")} " +
+                $"(strength {next.AudioHapticsStrength}/127)");
         }
 
         return false;
@@ -906,15 +910,17 @@ internal sealed class DualSenseAudioEngine : IDisposable
         // Two consecutive 64-byte stereo haptic PCM blocks, one per Opus frame.
         report[10] = 0xD2;
         report[11] = ProtocolConstants.HapticPacketBytes;
-        if (_controllerState.AudioHaptics)
+        if (_controllerState.AudioHaptics && _controllerState.AudioHapticsStrength > 0)
         {
             MusicHaptics.WriteBlock(
                 samples.AsSpan(0, ProtocolConstants.SamplesPerOpusPacket),
-                report.AsSpan(12, ProtocolConstants.HapticPacketBytes));
+                report.AsSpan(12, ProtocolConstants.HapticPacketBytes),
+                _controllerState.AudioHapticsStrength);
             MusicHaptics.WriteBlock(
                 samples.AsSpan(ProtocolConstants.SamplesPerOpusPacket),
                 report.AsSpan(12 + ProtocolConstants.HapticPacketBytes,
-                    ProtocolConstants.HapticPacketBytes));
+                    ProtocolConstants.HapticPacketBytes),
+                _controllerState.AudioHapticsStrength);
         }
 
         report[140] = (byte)(
@@ -1964,6 +1970,7 @@ internal readonly record struct ControllerControlState(
     byte PlayerLeds,
     bool LightbarEnabled,
     bool AudioHaptics,
+    byte AudioHapticsStrength,
     bool StopRequested)
 {
     public static ControllerControlState FromOptions(Options options)
@@ -1977,6 +1984,7 @@ internal readonly record struct ControllerControlState(
             options.PlayerLeds,
             options.LightbarEnabled,
             options.AudioHaptics,
+            checked((byte)options.AudioHapticsStrength),
             false);
     }
 }
@@ -1991,6 +1999,7 @@ internal sealed record ControllerControlDocument(
     int PlayerLeds,
     bool LightbarEnabled,
     bool AudioHaptics,
+    int? AudioHapticsStrength,
     bool StopRequested);
 
 internal sealed class ControllerControlMonitor
@@ -2050,6 +2059,7 @@ internal sealed class ControllerControlMonitor
                 (byte)Math.Clamp(document.PlayerLeds, 0, 31),
                 document.LightbarEnabled,
                 document.AudioHaptics,
+                (byte)Math.Clamp(document.AudioHapticsStrength ?? 100, 0, 127),
                 document.StopRequested);
 
             _lastVersion = document.Version;
@@ -2092,6 +2102,7 @@ internal sealed record Options(
     bool LightbarEnabled,
     bool AppControlsLighting,
     bool AudioHaptics,
+    int AudioHapticsStrength,
     string? ControlFile)
 {
     public static Options Parse(string[] args)
@@ -2119,6 +2130,7 @@ internal sealed record Options(
         bool lightbarEnabled = true;
         bool appControlsLighting = false;
         bool audioHaptics = false;
+        int audioHapticsStrength = 100;
         string? controlFile = null;
 
         for (int i = 0; i < args.Length; i++)
@@ -2232,6 +2244,12 @@ internal sealed record Options(
                     audioHaptics = true;
                     break;
 
+                case "--audio-haptics-strength":
+                    audioHapticsStrength = int.Parse(
+                        Require(args, ref i, arg),
+                        CultureInfo.InvariantCulture);
+                    break;
+
                 case "--control-file":
                     controlFile = Require(args, ref i, arg);
                     break;
@@ -2282,6 +2300,13 @@ internal sealed record Options(
                 "Player LEDs must be between 0 and 31.");
         }
 
+        if (audioHapticsStrength < 0 || audioHapticsStrength > 127)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(audioHapticsStrength),
+                "Audio haptics strength must be between 0 and 127.");
+        }
+
         if (audioHaptics && protocol != ProtocolVariant.Full39)
         {
             throw new ArgumentException("Audio haptics require the Full39 protocol.");
@@ -2309,6 +2334,7 @@ internal sealed record Options(
             lightbarEnabled,
             appControlsLighting,
             audioHaptics,
+            audioHapticsStrength,
             controlFile);
     }
 
@@ -2383,6 +2409,7 @@ Settings:
   --lightbar-off
   --control-lighting
   --audio-haptics
+  --audio-haptics-strength 100
   --control-file path.json
 
 Full39 sends:

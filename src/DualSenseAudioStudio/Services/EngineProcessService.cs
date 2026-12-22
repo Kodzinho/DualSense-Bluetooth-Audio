@@ -186,6 +186,14 @@ internal sealed class EngineProcessService : IDisposable
             startInfo.ArgumentList.Add("--audio-haptics");
         }
 
+        if (options.Full39)
+        {
+            AddValue(
+                startInfo,
+                "--audio-haptics-strength",
+                Math.Clamp(options.AudioHapticsStrength, 0, 127));
+        }
+
         if (!options.LightbarEnabled)
         {
             startInfo.ArgumentList.Add("--lightbar-off");

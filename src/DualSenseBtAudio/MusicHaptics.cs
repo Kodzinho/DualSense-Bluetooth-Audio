@@ -5,8 +5,18 @@ internal static class MusicHaptics
     // in the same interval (3 kHz), encoded as signed 8-bit PCM.
     private const int FramesPerHapticSample = 15;
 
-    public static void WriteBlock(ReadOnlySpan<float> audio, Span<byte> haptics)
+    public static void WriteBlock(
+        ReadOnlySpan<float> audio,
+        Span<byte> haptics,
+        byte strength = 127)
     {
+        int clampedStrength = Math.Clamp((int)strength, 0, 127);
+        if (clampedStrength == 0)
+        {
+            haptics.Clear();
+            return;
+        }
+
         for (int output = 0; output < haptics.Length; output += 2)
         {
             int input = output * FramesPerHapticSample;
@@ -21,19 +31,19 @@ internal static class MusicHaptics
                 right += audio[input + frame * 2 + 1];
             }
 
-            haptics[output] = Quantize(left / FramesPerHapticSample);
-            haptics[output + 1] = Quantize(right / FramesPerHapticSample);
+            haptics[output] = Quantize(left / FramesPerHapticSample, clampedStrength);
+            haptics[output + 1] = Quantize(right / FramesPerHapticSample, clampedStrength);
         }
     }
 
-    private static byte Quantize(float sample)
+    private static byte Quantize(float sample, int strength)
     {
         if (!float.IsFinite(sample))
         {
             return 0;
         }
 
-        int signed = (int)MathF.Round(Math.Clamp(sample, -1f, 1f) * 127f);
+        int signed = (int)MathF.Round(Math.Clamp(sample, -1f, 1f) * strength);
         return unchecked((byte)signed);
     }
 }
