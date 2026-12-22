@@ -5,6 +5,7 @@ internal sealed record AppSettings
     public int DeviceIndex { get; init; } = -1;
     public bool UseHeadset { get; init; } = true;
     public int Volume { get; init; } = 100;
+    public bool AudioHaptics { get; init; }
     public string Protocol { get; init; } = "Full39";
     public int BufferLength { get; init; } = 64;
     public double PeriodMs { get; init; } = 21.333333;
@@ -37,6 +38,7 @@ internal sealed record EngineLaunchOptions
     public int? DeviceIndex { get; init; }
     public bool UseHeadset { get; init; } = true;
     public int Volume { get; init; } = 100;
+    public bool AudioHaptics { get; init; }
     public bool Full39 { get; init; } = true;
     public int BufferLength { get; init; } = 64;
     public double PeriodMs { get; init; } = 21.333333;
@@ -60,4 +62,5 @@ internal sealed record ControllerControlDocument(
     int LedBrightness,
     int PlayerLeds,
     bool LightbarEnabled,
+    bool AudioHaptics,
     bool StopRequested);

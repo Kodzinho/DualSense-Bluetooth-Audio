@@ -81,6 +81,8 @@ public partial class MainWindow : Window
         VolumeSlider.Value = settings.Volume;
 
         SelectComboItemByTag(ProtocolCombo, settings.Protocol);
+        AudioHapticsCheckBox.IsEnabled = settings.Protocol == "Full39";
+        AudioHapticsCheckBox.IsChecked = settings.Protocol == "Full39" && settings.AudioHaptics;
         BufferLengthSlider.Value = settings.BufferLength;
         PeriodTextBox.Text = settings.PeriodMs.ToString("0.######", CultureInfo.CurrentCulture);
 
@@ -206,6 +208,7 @@ public partial class MainWindow : Window
                     : null,
                 UseHeadset = settings.UseHeadset,
                 Volume = settings.Volume,
+                AudioHaptics = settings.AudioHaptics,
                 Full39 = settings.Protocol == "Full39",
                 BufferLength = settings.BufferLength,
                 PeriodMs = settings.PeriodMs,
@@ -278,6 +281,7 @@ public partial class MainWindow : Window
             DeviceIndex = selected?.Index ?? -1,
             UseHeadset = HeadsetRadio.IsChecked == true,
             Volume = (int)Math.Round(VolumeSlider.Value),
+            AudioHaptics = AudioHapticsCheckBox.IsChecked == true && SelectedTag(ProtocolCombo, "Full39") == "Full39",
             Protocol = SelectedTag(ProtocolCombo, "Full39"),
             BufferLength = (int)Math.Round(BufferLengthSlider.Value),
             PeriodMs = period,
@@ -903,12 +907,20 @@ public partial class MainWindow : Window
         if (SelectedTag(ProtocolCombo, "Full39") == "Legacy35")
         {
             PeriodTextBox.Text = "10.666";
+            AudioHapticsCheckBox.IsChecked = false;
+            AudioHapticsCheckBox.IsEnabled = false;
         }
         else
         {
             PeriodTextBox.Text = "21.333333";
+            AudioHapticsCheckBox.IsEnabled = true;
         }
 
+        ScheduleControlUpdate();
+    }
+
+    private void AudioHapticsCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
         ScheduleControlUpdate();
     }
 
@@ -921,6 +933,7 @@ public partial class MainWindow : Window
     {
         _synchronizing = true;
         SelectComboItemByTag(ProtocolCombo, "Full39");
+        AudioHapticsCheckBox.IsEnabled = true;
         BufferLengthSlider.Value = 64;
         PeriodTextBox.Text = "21.333333";
         _synchronizing = false;

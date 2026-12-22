@@ -503,6 +503,7 @@
                                                 <TextBlock x:Name="DashboardVolumeText" Grid.Column="1" Text="100 / 127" Foreground="#AEB8C7" FontSize="12" />
                                             </Grid>
                                             <Slider x:Name="DashboardVolumeSlider" Minimum="0" Maximum="127" Value="100" TickFrequency="1" ValueChanged="DashboardVolumeSlider_ValueChanged" Margin="0,8,0,0" />
+                                            <CheckBox x:Name="DashboardHapticsCheckBox" Content="Music haptics" Foreground="#D7DFEA" Margin="0,12,0,0" IsChecked="{Binding IsChecked, ElementName=AudioHapticsCheckBox, Mode=TwoWay}" IsEnabled="{Binding IsEnabled, ElementName=AudioHapticsCheckBox}" ToolTip="Play the audio through both vibration motors (Full39 protocol)." />
                                         </StackPanel>
                                     </Border>
 
@@ -636,6 +637,8 @@
                                             <TextBlock x:Name="VolumeValueText" Grid.Column="1" Text="100 / 127" Foreground="#C5CEDB" FontSize="12" />
                                         </Grid>
                                         <Slider x:Name="VolumeSlider" Minimum="0" Maximum="127" Value="100" TickFrequency="1" ValueChanged="VolumeSlider_ValueChanged" Margin="0,9,0,0" />
+                                        <CheckBox x:Name="AudioHapticsCheckBox" Content="Music haptics" Foreground="#D7DFEA" Margin="0,16,0,0" Checked="AudioHapticsCheckBox_Changed" Unchecked="AudioHapticsCheckBox_Changed" ToolTip="Play the audio through both vibration motors (Full39 protocol)." />
+                                        <TextBlock Text="Synchronize both vibration motors with the audio stream." Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
 
                                         <Grid Margin="0,22,0,0">
                                             <Grid.ColumnDefinitions>

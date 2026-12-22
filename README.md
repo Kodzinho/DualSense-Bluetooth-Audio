@@ -18,6 +18,8 @@ reports sent through a dedicated queue.
 - Output through the DualSense speaker or a headset connected to its 3.5 mm jack.
 - Windows audio output selection.
 - Real-time volume control.
+- Optional music haptics with both vibration motors synchronized to the audio stream (Full39 protocol).
+- Stereo downmix for 48 kHz 7.1 Windows audio outputs.
 - Full39 protocol with ClockFix, Opus, and SendQueue.
 - Integrated diagnostics and HID connection test.
 - Experimental RGB lighting controller marked as **BETA**.
@@ -67,7 +69,8 @@ Published builds are self-contained, so end users do not need to install the
 4. Select **Test connection**.
 5. Select the Windows output that is currently playing audio.
 6. Select **Headset jack** or **Controller speaker**.
-7. Select **Start audio**.
+7. Enable **Music haptics** to send the same audio to both vibration motors. This option is available in Full39 mode.
+8. Select **Start audio**.
 
 ## DSX and Lighting BETA
 
